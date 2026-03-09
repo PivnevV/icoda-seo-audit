@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Audit Report — icoda.io | March 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0e12;
+    --surface: #14171e;
+    --surface-2: #1a1e28;
+    --border: #252a36;
+    --text: #e2e4ea;
+    --text-muted: #8a8fa0;
+    --accent: #5ce0d8;
+    --accent-dim: rgba(92,224,216,0.12);
+    --red: #f76c6c;
+    --red-dim: rgba(247,108,108,0.12);
+    --yellow: #f7c948;
+    --yellow-dim: rgba(247,201,72,0.12);
+    --green: #5ce0a0;
+    --green-dim: rgba(92,224,160,0.12);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'Space Mono', monospace;
+    --radius: 10px;
+    --max-w: 960px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(12,14,18,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; align-items: center; gap: 16px;
+    overflow-x: auto;
+  }
+  .nav a {
+    color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 500;
+    white-space: nowrap; transition: color .2s;
+  }
+  .nav a:hover, .nav a.active { color: var(--accent); }
+  .nav-brand { color: var(--accent) !important; font-family: var(--mono); font-weight: 700; font-size: 14px; letter-spacing: -0.5px; margin-right: 12px; }
+
+  /* ── LAYOUT ── */
+  .wrapper { max-width: var(--max-w); margin: 0 auto; padding: 48px 24px 96px; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 56px;
+  }
+  .hero-label {
+    display: inline-block;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px;
+    color: var(--accent); background: var(--accent-dim);
+    padding: 6px 14px; border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 700; line-height: 1.15;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-meta { color: var(--text-muted); font-size: 14px; }
+  .hero-meta strong { color: var(--text); }
+
+  /* ── HEALTH BADGE ── */
+  .health {
+    display: flex; align-items: center; gap: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin: 32px 0 0;
+  }
+  .health-ring {
+    width: 72px; height: 72px; flex-shrink: 0;
+    border-radius: 50%;
+    border: 4px solid var(--yellow);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 700; font-size: 22px;
+    color: var(--yellow);
+  }
+  .health-text h3 { font-size: 16px; margin-bottom: 4px; }
+  .health-text p { color: var(--text-muted); font-size: 13px; }
+
+  /* ── SECTION ── */
+  section { margin-bottom: 64px; }
+  section > h2 {
+    font-size: 24px; font-weight: 700; letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    padding-top: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  section > h2 .num {
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    color: var(--accent); background: var(--accent-dim);
+    padding: 4px 10px; border-radius: 6px;
+  }
+  section > .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+
+  h3 { font-size: 17px; font-weight: 700; margin: 32px 0 12px; }
+  h4 { font-size: 15px; font-weight: 700; margin: 20px 0 8px; color: var(--text-muted); }
+
+  p { margin-bottom: 14px; }
+
+  /* ── CARDS ── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 20px 0; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-value { font-family: var(--mono); font-size: 24px; font-weight: 700; }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; border-radius: var(--radius); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: var(--surface-2); }
+  th { text-align: left; padding: 12px 16px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background .15s; }
+  tbody tr:hover { background: var(--surface); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 5px; letter-spacing: 0.3px;
+  }
+  .badge-high { background: var(--red-dim); color: var(--red); }
+  .badge-medium { background: var(--yellow-dim); color: var(--yellow); }
+  .badge-low { background: var(--green-dim); color: var(--green); }
+  .badge-ok { background: var(--green-dim); color: var(--green); }
+  .badge-good { background: var(--accent-dim); color: var(--accent); }
+
+  /* ── PRIORITY TABLE ── */
+  .priority-row td:first-child { font-family: var(--mono); font-weight: 700; color: var(--accent); width: 40px; text-align: center; }
+
+  /* ── LISTS ── */
+  .checklist { list-style: none; margin: 12px 0; }
+  .checklist li {
+    position: relative; padding: 10px 0 10px 28px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before {
+    content: '→'; position: absolute; left: 0; top: 10px;
+    color: var(--accent); font-family: var(--mono); font-weight: 700;
+  }
+
+  .quick-wins { counter-reset: qw; list-style: none; margin: 16px 0; }
+  .quick-wins li {
+    counter-increment: qw;
+    position: relative; padding: 12px 0 12px 44px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .quick-wins li:last-child { border-bottom: none; }
+  .quick-wins li::before {
+    content: counter(qw);
+    position: absolute; left: 0; top: 12px;
+    width: 28px; height: 28px;
+    background: var(--accent-dim); color: var(--accent);
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+  }
+
+  /* ── STRENGTHS / CONCERNS ── */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
+  .split-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px;
+  }
+  .split-box h4 { margin-top: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+  .split-box.good { border-left: 3px solid var(--green); }
+  .split-box.bad { border-left: 3px solid var(--red); }
+  .split-box.neutral { border-left: 3px solid var(--yellow); }
+  .split-box ul { list-style: none; margin-top: 10px; }
+  .split-box ul li { font-size: 13px; padding: 5px 0; color: var(--text-muted); line-height: 1.5; }
+  .split-box ul li::before { content: '•'; margin-right: 8px; }
+  .split-box.good ul li::before { color: var(--green); }
+  .split-box.bad ul li::before { color: var(--red); }
+  .split-box.neutral ul li::before { color: var(--yellow); }
+
+  /* ── ACTION PLAN ── */
+  .action-group { margin: 24px 0; }
+  .action-group-label {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .action-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; margin-bottom: 10px;
+  }
+  .action-item h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .action-item h4 .action-num { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  .action-item p { font-size: 13px; color: var(--text-muted); margin: 0; }
+  .action-item .action-target { font-size: 12px; color: var(--accent); margin-top: 8px; font-weight: 500; }
+
+  /* ── DASHBOARD ── */
+  .dashboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 24px 0; }
+  .dash-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; text-align: center;
+  }
+  .dash-item .dash-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .dash-item .dash-current { font-family: var(--mono); font-size: 20px; font-weight: 700; }
+  .dash-item .dash-arrow { color: var(--accent); margin: 4px 0; font-size: 14px; }
+  .dash-item .dash-target { font-family: var(--mono); font-size: 16px; color: var(--accent); font-weight: 700; }
+
+  /* ── CHART (CSS-only) ── */
+  .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 180px; margin: 24px 0; padding-bottom: 28px; position: relative; border-bottom: 1px solid var(--border); }
+  .bar-chart::before { content: ''; position: absolute; bottom: 28px; left: 0; right: 0; height: 1px; background: var(--border); }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar-col .bar {
+    width: 100%; border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, var(--accent) 0%, rgba(92,224,216,0.3) 100%);
+    transition: height .4s ease;
+    min-height: 4px;
+  }
+  .bar-col .bar.down { background: linear-gradient(180deg, var(--red) 0%, rgba(247,108,108,0.3) 100%); }
+  .bar-col .bar-label { font-size: 10px; color: var(--text-muted); font-family: var(--mono); }
+  .bar-col .bar-val { font-size: 10px; color: var(--text-muted); font-family: var(--mono); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted); font-size: 12px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 28px; }
+    .health { flex-direction: column; text-align: center; }
+    .cards { grid-template-columns: 1fr 1fr; }
+    .dashboard { grid-template-columns: 1fr 1fr; }
+    .nav { gap: 12px; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero, section { animation: fadeUp .5s ease both; }
+  section:nth-child(2) { animation-delay: .05s; }
+  section:nth-child(3) { animation-delay: .1s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="#" class="nav-brand">icoda.io</a>
+  <a href="#summary">Summary</a>
+  <a href="#links">Links</a>
+  <a href="#traffic">Traffic</a>
+  <a href="#pages">Pages</a>
+  <a href="#technical">Technical</a>
+  <a href="#onpage">On-Page</a>
+  <a href="#competitors">Competitors</a>
+  <a href="#actions">Action Plan</a>
+  <a href="#dashboard">Dashboard</a>
+</nav>
+
+<div class="wrapper">
+
+<!-- HERO -->
+<header class="hero" id="summary">
+  <span class="hero-label">SEO Audit Report</span>
+  <h1>icoda.io — <span>Full SEO Audit</span></h1>
+  <p class="hero-meta">
+    <strong>Date:</strong> March 9, 2026 &nbsp;·&nbsp;
+    <strong>Audited by:</strong> Claude (Opus 4.6) using Ahrefs data + on-page analysis
+  </p>
+
+  <div class="health">
+    <div class="health-ring">C+</div>
+    <div class="health-text">
+      <h3>Overall Health: Moderate — Needs Improvement</h3>
+      <p>Organic traffic has declined ~31% over the past 12 months (from ~2,967 in March 2025 to ~1,905 in March 2026), despite a healthy link profile and regular content publishing.</p>
+    </div>
+  </div>
+</header>
+
+<!-- EXECUTIVE SUMMARY -->
+<section>
+  <h2><span class="num">00</span> Executive Summary</h2>
+  <p class="subtitle">Key metrics and critical findings at a glance</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Domain Rating</div>
+      <div class="card-value">66</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Monthly Traffic</div>
+      <div class="card-value" style="color:var(--red)">2,052</div>
+      <div class="card-sub">↓ 31% YoY</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Organic Keywords</div>
+      <div class="card-value">793</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Referring Domains</div>
+      <div class="card-value">5,000</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Backlinks</div>
+      <div class="card-value">44.5K</div>
+      <div class="card-sub">41% dofollow</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Traffic Value</div>
+      <div class="card-value" style="color:var(--red)">$278K</div>
+      <div class="card-sub">↓ 69% YoY</div>
+    </div>
+  </div>
+
+  <!-- Priority Issues -->
+  <h3>Top 5 Priority Issues</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Issue</th><th>Impact</th><th>Effort</th></tr></thead>
+      <tbody class="priority-row">
+        <tr><td>1</td><td>Declining organic traffic trend (~31% YoY drop)</td><td><span class="badge badge-high">High</span></td><td>Medium</td></tr>
+        <tr><td>2</td><td>Traffic over-concentrated on homepage (~18% of all organic traffic)</td><td><span class="badge badge-high">High</span></td><td>Medium</td></tr>
+        <tr><td>3</td><td>Multilingual pages cannibalizing English content / thin translated pages</td><td><span class="badge badge-high">High</span></td><td>High</td></tr>
+        <tr><td>4</td><td>Service pages underperforming organically (most drive near-zero traffic)</td><td><span class="badge badge-high">High</span></td><td>Medium</td></tr>
+        <tr><td>5</td><td>"Casino SEO" high-volume keywords stuck at position 14+</td><td><span class="badge badge-medium">Medium</span></td><td>Medium</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Quick Wins -->
+  <h3>Quick Wins Identified</h3>
+  <ol class="quick-wins">
+    <li>Optimize the "casino SEO" blog post and listicle page (position 14 for 2,400-vol and 1,300-vol keywords)</li>
+    <li>Add internal links from blog posts to service pages</li>
+    <li>Consolidate thin multilingual pages or add unique localized content</li>
+    <li>Create comparison/alternative pages targeting competitor brand keywords</li>
+    <li>Update outdated blog content (web3 conference 2023 page still ranking)</li>
+  </ol>
+</section>
+
+<!-- 1. LINK PROFILE -->
+<section id="links">
+  <h2><span class="num">01</span> Domain Authority &amp; Link Profile</h2>
+  <p class="subtitle">Backlink profile strength and opportunities</p>
+
+  <div class="cards">
+    <div class="card"><div class="card-label">DR</div><div class="card-value" style="color:var(--accent)">66</div></div>
+    <div class="card"><div class="card-label">Ahrefs Rank</div><div class="card-value">161K</div></div>
+    <div class="card"><div class="card-label">Backlinks</div><div class="card-value">44,526</div><div class="card-sub">18,431 dofollow (41%)</div></div>
+    <div class="card"><div class="card-label">Ref. Domains</div><div class="card-value">5,000</div><div class="card-sub">3,706 dofollow (74%)</div></div>
+  </div>
+
+  <h3>Top Referring Domains</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Domain</th><th>DR</th><th>Links</th><th>Dofollow</th></tr></thead>
+      <tbody>
+        <tr><td>wikipedia.org</td><td>97</td><td>3</td><td>0 (nofollow)</td></tr>
+        <tr><td>t.me</td><td>96</td><td>4</td><td>4</td></tr>
+        <tr><td>blogspot.com</td><td>95</td><td>136</td><td>136</td></tr>
+        <tr><td>amazonaws.com</td><td>95</td><td>18</td><td>0</td></tr>
+        <tr><td>bing.com</td><td>93</td><td>6</td><td>6</td></tr>
+        <tr><td>webflow.io</td><td>92</td><td>68</td><td>68</td></tr>
+        <tr><td>clutch.co</td><td>91</td><td>329</td><td>0</td></tr>
+        <tr><td>g2.com</td><td>91</td><td>1</td><td>0</td></tr>
+        <tr><td>opensea.io</td><td>91</td><td>6</td><td>0</td></tr>
+        <tr><td>buzzsprout.com</td><td>91</td><td>6</td><td>6</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="split">
+    <div class="split-box good">
+      <h4 style="color:var(--green)">Strengths</h4>
+      <ul>
+        <li>Strong DR of 66 — competitive for the crypto marketing niche</li>
+        <li>Good diversity with 5,000 referring domains</li>
+        <li>High-authority links from Wikipedia, Clutch, G2, OpenSea</li>
+        <li>Clutch.co provides 329 links (nofollow but valuable for brand signals)</li>
+      </ul>
+    </div>
+    <div class="split-box bad">
+      <h4 style="color:var(--red)">Concerns</h4>
+      <ul>
+        <li>High blogspot.com links (136) — potentially low-quality blog networks</li>
+        <li>68 links from webflow.io — quality varies</li>
+        <li>Only 41% of backlinks are dofollow — below ideal ratio</li>
+        <li>Many high-DR links are nofollow (Wikipedia, Clutch, G2, OpenSea)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="split-box neutral" style="margin-top: 8px">
+    <h4 style="color:var(--yellow)">Recommendations</h4>
+    <ul>
+      <li>Audit the blogspot.com and webflow.io links for quality; disavow if spammy</li>
+      <li>Pursue more dofollow editorial links from crypto/marketing publications</li>
+      <li>Leverage the Clutch presence — create content citing Clutch ratings to earn editorial links</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2. TRAFFIC & KEYWORDS -->
+<section id="traffic">
+  <h2><span class="num">02</span> Organic Traffic &amp; Keywords</h2>
+  <p class="subtitle">12-month traffic trend and keyword performance</p>
+
+  <h3>Traffic Trend (12-Month)</h3>
+  <div class="bar-chart">
+    <div class="bar-col"><div class="bar-val">2,967</div><div class="bar" style="height:77%"></div><div class="bar-label">Mar</div></div>
+    <div class="bar-col"><div class="bar-val">2,246</div><div class="bar down" style="height:58%"></div><div class="bar-label">Apr</div></div>
+    <div class="bar-col"><div class="bar-val">2,971</div><div class="bar" style="height:77%"></div><div class="bar-label">May</div></div>
+    <div class="bar-col"><div class="bar-val">3,857</div><div class="bar" style="height:100%"></div><div class="bar-label">Jun</div></div>
+    <div class="bar-col"><div class="bar-val">2,086</div><div class="bar down" style="height:54%"></div><div class="bar-label">Jul</div></div>
+    <div class="bar-col"><div class="bar-val">3,171</div><div class="bar" style="height:82%"></div><div class="bar-label">Aug</div></div>
+    <div class="bar-col"><div class="bar-val">3,103</div><div class="bar" style="height:80%"></div><div class="bar-label">Sep</div></div>
+    <div class="bar-col"><div class="bar-val">3,175</div><div class="bar" style="height:82%"></div><div class="bar-label">Oct</div></div>
+    <div class="bar-col"><div class="bar-val">3,162</div><div class="bar" style="height:82%"></div><div class="bar-label">Nov</div></div>
+    <div class="bar-col"><div class="bar-val">3,213</div><div class="bar" style="height:83%"></div><div class="bar-label">Dec</div></div>
+    <div class="bar-col"><div class="bar-val">2,110</div><div class="bar down" style="height:55%"></div><div class="bar-label">Jan</div></div>
+    <div class="bar-col"><div class="bar-val">2,052</div><div class="bar down" style="height:53%"></div><div class="bar-label">Feb</div></div>
+    <div class="bar-col"><div class="bar-val">1,905</div><div class="bar down" style="height:49%"></div><div class="bar-label">Mar</div></div>
+  </div>
+
+  <div class="split">
+    <div class="split-box bad">
+      <h4 style="color:var(--red)">Key Observations</h4>
+      <ul>
+        <li>Traffic peaked at 3,857 in June 2025, then entered a downward trend</li>
+        <li>Significant drop in July 2025 — possible algorithm update impact</li>
+        <li>Organic value dropped 69% from $901K to $278K — losing high-value keywords</li>
+        <li>Paid traffic supplementing (848 paid visits in Sep 2025 peak)</li>
+      </ul>
+    </div>
+    <div class="split-box good">
+      <h4 style="color:var(--green)">Keyword Distribution</h4>
+      <ul>
+        <li>Positions 1–3: 121 keywords (15%)</li>
+        <li>Positions 4–10: 355 keywords (45%)</li>
+        <li>Positions 11–20: 52 keywords (7%) — biggest opportunity</li>
+        <li>60% of keywords are in top 10 — solid foundation</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Top Performing Keywords (US)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Keyword</th><th>Position</th><th>Volume</th><th>Traffic</th></tr></thead>
+      <tbody>
+        <tr><td>crypto marketing agency</td><td><span class="badge badge-good">#2</span></td><td>600</td><td>91</td></tr>
+        <tr><td>crypto marketing</td><td><span class="badge badge-ok">#6</span></td><td>600</td><td>43</td></tr>
+        <tr><td>crypto presale</td><td><span class="badge badge-ok">#8</span></td><td>900</td><td>35</td></tr>
+        <tr><td>icoda (branded)</td><td><span class="badge badge-good">#1</span></td><td>70</td><td>32</td></tr>
+        <tr><td>cryptocurrency marketing agency</td><td><span class="badge badge-good">#4</span></td><td>200</td><td>25</td></tr>
+        <tr><td>casino seo agency</td><td><span class="badge badge-high">#14</span></td><td>2,400</td><td>24</td></tr>
+        <tr><td>crypto marketing companies</td><td><span class="badge badge-good">#3</span></td><td>200</td><td>22</td></tr>
+        <tr><td>crypto marketing company</td><td><span class="badge badge-good">#4</span></td><td>150</td><td>19</td></tr>
+        <tr><td>crypto marketing services</td><td><span class="badge badge-good">#1</span></td><td>150</td><td>18</td></tr>
+        <tr><td>marketing agency for crypto</td><td><span class="badge badge-good">#1</span></td><td>200</td><td>18</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Traffic by Country</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Country</th><th>Organic Traffic</th><th>% of Total</th></tr></thead>
+      <tbody>
+        <tr><td>🇺🇸 US</td><td>669</td><td>33%</td></tr>
+        <tr><td>🇰🇷 South Korea</td><td>403</td><td>20%</td></tr>
+        <tr><td>🇮🇹 Italy</td><td>264</td><td>13%</td></tr>
+        <tr><td>🇪🇸 Spain</td><td>180</td><td>9%</td></tr>
+        <tr><td>🇷🇺 Russia</td><td>163</td><td>8%</td></tr>
+        <tr><td>🇩🇪 Germany</td><td>81</td><td>4%</td></tr>
+        <tr><td>🇬🇧 UK</td><td>61</td><td>3%</td></tr>
+        <tr><td>🌍 Other</td><td>231</td><td>11%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:13px;color:var(--text-muted)">Only 33% of traffic is from the US — the primary market. Non-English pages (Korea 20%, Italy 13%, Spain 9%) may generate low-quality traffic with limited conversion potential.</p>
+</section>
+
+<!-- 3. TOP PAGES -->
+<section id="pages">
+  <h2><span class="num">03</span> Top Pages Analysis</h2>
+  <p class="subtitle">Pages driving organic traffic and critical issues</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Page</th><th>Traffic</th><th>Keywords</th><th>Top Keyword</th><th>Pos.</th></tr></thead>
+      <tbody>
+        <tr><td><code>/</code> (Homepage)</td><td><strong>374</strong></td><td>28</td><td>crypto marketing agency</td><td><span class="badge badge-good">#2</span></td></tr>
+        <tr><td><code>/crypto-presales/</code></td><td>66</td><td>6</td><td>crypto presale</td><td><span class="badge badge-ok">#8</span></td></tr>
+        <tr><td><code>/top/best-casino-seo-agencies/</code></td><td>24</td><td>3</td><td>casino seo agency</td><td><span class="badge badge-high">#14</span></td></tr>
+        <tr><td><code>/services/cryptocurrency-escrow/</code></td><td>23</td><td>12</td><td>crypto escrow service</td><td><span class="badge badge-ok">#8</span></td></tr>
+        <tr><td><code>/blog/casino-seo-guide/</code></td><td>21</td><td>5</td><td>casino seo</td><td><span class="badge badge-high">#14</span></td></tr>
+        <tr><td><code>/referral-codes/</code></td><td>19</td><td>6</td><td>cryptomarket promo codes</td><td><span class="badge badge-ok">#5</span></td></tr>
+        <tr><td><code>/blog/top-ico-marketing-agency/</code></td><td>18</td><td>6</td><td>ico marketing firm</td><td><span class="badge badge-ok">#8</span></td></tr>
+        <tr><td><code>/ko/</code></td><td>16</td><td>2</td><td>카지노 홍보</td><td><span class="badge badge-good">#2</span></td></tr>
+        <tr><td><code>/blog/best-defi-marketing-agency/</code></td><td>14</td><td>3</td><td>defi marketing services</td><td><span class="badge badge-ok">#7</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Critical Issues</h3>
+  <ul class="checklist">
+    <li><strong>Homepage dependency:</strong> The homepage drives 374 of ~670 US visits (56%). Extremely concentrated and risky.</li>
+    <li><strong>Service pages invisible:</strong> Key service pages (/services/marketing-services/, /services/ai-seo/, /services/crypto-seo/) are NOT in top 20 pages for organic traffic.</li>
+    <li><strong>Blog underperforming:</strong> Despite 10 sitemap files full of content, only 3 blog posts appear in the top 20 pages.</li>
+    <li><strong>Translated pages — low value:</strong> Korean, Chinese, Italian, and Spanish pages rank for niche queries but generate minimal business-relevant traffic.</li>
+    <li><strong>Stale content ranking:</strong> "Web3 conference 2023" page is still live and ranking — signals stale content to Google.</li>
+  </ul>
+</section>
+
+<!-- 4. TECHNICAL SEO -->
+<section id="technical">
+  <h2><span class="num">04</span> Technical SEO Findings</h2>
+  <p class="subtitle">Crawlability, indexation, and technical issues</p>
+
+  <h3>Crawlability &amp; Indexation</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Robots.txt</td><td><span class="badge badge-ok">OK</span></td><td>Properly configured, blocks /tag/ pages, references sitemap</td></tr>
+        <tr><td>XML Sitemap</td><td><span class="badge badge-ok">OK</span></td><td>17 sitemaps in sitemap_index.xml</td></tr>
+        <tr><td>HTTPS</td><td><span class="badge badge-ok">OK</span></td><td>Full HTTPS with valid certificate</td></tr>
+        <tr><td>URL Structure</td><td><span class="badge badge-ok">OK</span></td><td>Clean, readable URLs with logical hierarchy</td></tr>
+        <tr><td>Mobile Responsive</td><td><span class="badge badge-ok">OK</span></td><td>Responsive design confirmed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Issues Found</h3>
+
+  <div class="action-item">
+    <h4><span class="badge badge-medium">Medium</span> Sitemap Issues</h4>
+    <p>Tag sitemap included despite /tag/ being blocked in robots.txt — contradictory signals. FAQ sitemap stale — last updated October 2024 (17 months ago). 10 post sitemaps indicate massive content volume; many may be thin/duplicate translated versions.</p>
+  </div>
+
+  <div class="action-item">
+    <h4><span class="badge badge-medium">Medium</span> URL Structure Inconsistencies (Multilingual)</h4>
+    <p>Some language versions use translated slugs (Spanish: /calculadora-gestion-de-reputacion/), others use URL-encoded native characters (Korean). Most non-English pages reuse English slugs. Misaligned hreflang references detected (Japanese careers page links to /ja/cases/).</p>
+  </div>
+
+  <div class="action-item">
+    <h4><span class="badge badge-medium">Low</span> Robots.txt AI Crawler Blocks</h4>
+    <p>Blocks ClaudeBot, GPTBot, Google-Extended, and other AI crawlers. This is intentional (copyright protection) but means the site cannot be trained on by AI models — potentially reducing AI search visibility. This directly contradicts the "AI SEO" service offering.</p>
+  </div>
+
+  <h3>Schema Markup</h3>
+  <p style="font-size: 13px; color: var(--text-muted);">The homepage implements Product schema (aggregate rating — 5 stars, 42 reviews), Organization schema, WebPage schema, and BreadcrumbList schema. Recommend validating via Google Rich Results Test for the complete picture.</p>
+</section>
+
+<!-- 5. ON-PAGE SEO -->
+<section id="onpage">
+  <h2><span class="num">05</span> On-Page SEO Analysis</h2>
+  <p class="subtitle">Page-level optimization review</p>
+
+  <h3>Homepage</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Element</th><th>Status</th><th>Details</th></tr></thead>
+      <tbody>
+        <tr><td>Title</td><td><span class="badge badge-ok">Good</span></td><td>Results-Driven Crypto Marketing Services | ICODA (53 chars)</td></tr>
+        <tr><td>Meta Description</td><td><span class="badge badge-ok">Good</span></td><td>Includes primary keyword, trust signals, 155 chars</td></tr>
+        <tr><td>H1</td><td><span class="badge badge-ok">Good</span></td><td>All-in-One Marketing for Your Crypto &amp; Blockchain Project</td></tr>
+        <tr><td>Schema</td><td><span class="badge badge-ok">Good</span></td><td>Product, Organization, WebPage, BreadcrumbList</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Service Pages</h3>
+  <div class="split">
+    <div class="split-box good">
+      <h4 style="color: var(--green)">Crypto Marketing</h4>
+      <ul>
+        <li>Title: well-optimized</li>
+        <li>3,500+ words, testimonials, case studies, FAQs</li>
+        <li>Cross-links to sub-service pages, cases, blog</li>
+      </ul>
+    </div>
+    <div class="split-box good">
+      <h4 style="color: var(--green)">AI SEO</h4>
+      <ul>
+        <li>Strong title with fear-based hook</li>
+        <li>Comprehensive content with case studies</li>
+        <li>Educational resources included</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Blog</h3>
+  <div class="split-box bad" style="margin-top: 12px;">
+    <h4 style="color:var(--red)">Blog Issues</h4>
+    <ul>
+      <li>Despite high volume (500+ articles), very few blog posts generate meaningful organic traffic</li>
+      <li>Content may be too thin or targeting keywords with no search demand</li>
+      <li>Many posts are event coverage (conferences) — ephemeral content with no long-tail SEO value</li>
+      <li>Extensive tag system visible but /tag/ pages blocked in robots.txt</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6. COMPETITIVE LANDSCAPE -->
+<section id="competitors">
+  <h2><span class="num">06</span> Competitive Landscape</h2>
+  <p class="subtitle">Organic search competitors and positioning</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Competitor</th><th>Common KWs</th><th>Traffic</th><th>DR</th></tr></thead>
+      <tbody>
+        <tr><td>binance.com</td><td>91</td><td>1,778,725</td><td>91</td></tr>
+        <tr><td>coinbound.io</td><td>66</td><td>3,249</td><td>62</td></tr>
+        <tr><td><strong>ninjapromo.io</strong></td><td>60</td><td><strong>20,603</strong></td><td>71</td></tr>
+        <tr><td>tokenminds.co</td><td>56</td><td>2,845</td><td>50</td></tr>
+        <tr><td>cryptonews.com</td><td>54</td><td>75,156</td><td>80</td></tr>
+        <tr><td>clutch.co</td><td>52</td><td>740,885</td><td>91</td></tr>
+        <tr><td>coinband.io</td><td>43</td><td>571</td><td>38</td></tr>
+        <tr><td>blockchain-ads.com</td><td>43</td><td>2,011</td><td>44</td></tr>
+        <tr><td>influencermarketinghub.com</td><td>35</td><td>47,895</td><td>88</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="split">
+    <div class="split-box neutral">
+      <h4 style="color:var(--yellow)">Direct Competitors</h4>
+      <ul>
+        <li>coinbound.io — similar traffic (3,249) but lower DR (62) — beatable</li>
+        <li>ninjapromo.io — biggest threat: 10x traffic with similar DR (71 vs 66)</li>
+        <li>tokenminds.co — lower DR (50), comparable traffic</li>
+        <li>coinband.io — smaller (571 traffic, DR 38)</li>
+      </ul>
+    </div>
+    <div class="split-box bad">
+      <h4 style="color:var(--red)">Key Takeaway</h4>
+      <ul>
+        <li>ninjapromo.io generates 20,603 organic visits vs icoda's 2,052</li>
+        <li>They have 10x your traffic with only +5 DR difference</li>
+        <li>Study their content strategy and keyword targets to close this gap</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7. ACTION PLAN -->
+<section id="actions">
+  <h2><span class="num">07</span> Prioritized Action Plan</h2>
+  <p class="subtitle">What to do, in what order, and why</p>
+
+  <div class="action-group">
+    <div class="action-group-label">🔴 Critical Fixes — Week 1–2</div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#1</span> Fix hreflang implementation errors</h4>
+      <p>Japanese careers page links to wrong URL. Audit all hreflang tags across language versions.</p>
+      <div class="action-target">Impact: Prevent international SEO issues and wasted crawl budget</div>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#2</span> Remove tag sitemap from sitemap_index.xml</h4>
+      <p>Tags are blocked in robots.txt but listed in sitemap — contradictory signals.</p>
+      <div class="action-target">Impact: Cleaner crawl signals to Google</div>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#3</span> Update or redirect stale content</h4>
+      <p>"Web3 conference 2023" page should redirect or be updated to 2026. Update FAQ sitemap (last modified Oct 2024).</p>
+      <div class="action-target">Impact: Better freshness signals, improved user experience</div>
+    </div>
+  </div>
+
+  <div class="action-group">
+    <div class="action-group-label">🟡 High-Impact Improvements — Weeks 2–6</div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#4</span> Optimize "casino SEO" keyword cluster</h4>
+      <p>Both the listicle and blog post are at position 14 for 2,400 + 1,300 monthly searches. Expand content depth, add internal links, build topic authority.</p>
+      <div class="action-target">Target: Move to page 1 → potential +200 monthly visits</div>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#5</span> Push "crypto presale" from position 8 to top 5</h4>
+      <p>The /crypto-presales/ page has 164 referring domains — strong link profile. Refresh content, optimize on-page, add structured data.</p>
+      <div class="action-target">Target: Position 3–5 → potential +50 monthly visits</div>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#6</span> Create service page content that actually ranks</h4>
+      <p>Current service pages generate near-zero organic traffic. Add long-form content, FAQs, comparison sections targeting "crypto seo services", "blockchain marketing services", "web3 marketing agency".</p>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#7</span> Study ninjapromo.io's content strategy</h4>
+      <p>They generate 10x your organic traffic with similar DR. Identify their top-performing keywords and content gaps you can exploit.</p>
+    </div>
+  </div>
+
+  <div class="action-group">
+    <div class="action-group-label">🟢 Quick Wins — Ongoing</div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#8</span> Internal linking campaign</h4>
+      <p>Blog posts → service pages with optimized anchor text. Service pages should cross-link to each other. Current linking is decent but not systematic.</p>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#9</span> Consolidate multilingual content</h4>
+      <p>Either invest in proper localization with unique content or consolidate to avoid thin content penalties. Consider hreflang audit for all 11 language versions.</p>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#10</span> Create competitor comparison pages</h4>
+      <p>"icoda vs coinbound", "icoda vs ninjapromo" — captures bottom-of-funnel traffic from people comparing agencies. Low competition, high conversion potential.</p>
+    </div>
+  </div>
+
+  <div class="action-group">
+    <div class="action-group-label">🔵 Long-Term — Months 2–6</div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#11</span> Content pruning and consolidation</h4>
+      <p>With 500+ blog posts and only 3 generating meaningful traffic, a major content audit is needed. Focus on 50–100 high-quality pages rather than 500+ thin ones.</p>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#12</span> Build topical authority in core verticals</h4>
+      <p>Create comprehensive pillar pages for: Crypto Marketing, Casino/iGaming SEO, AI SEO. Support with cluster content linking back to pillars.</p>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#13</span> Reconsider AI crawler blocking strategy</h4>
+      <p>Robots.txt blocks AI crawlers — directly conflicts with the "AI SEO" service the company sells. If AI search visibility matters, consider allowing AI crawlers access.</p>
+    </div>
+
+    <div class="action-item">
+      <h4><span class="action-num">#14</span> Diversify traffic beyond homepage</h4>
+      <p>56% of US organic traffic goes to homepage — extremely fragile. Each service page should be a standalone traffic driver.</p>
+      <div class="action-target">Target: Homepage &lt;30% of total organic traffic</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. DASHBOARD -->
+<section id="dashboard">
+  <h2><span class="num">08</span> Summary Metrics Dashboard</h2>
+  <p class="subtitle">Current state vs. 6-month targets</p>
+
+  <div class="dashboard">
+    <div class="dash-item">
+      <div class="dash-label">Domain Rating</div>
+      <div class="dash-current">66</div>
+      <div class="dash-arrow">→</div>
+      <div class="dash-target">70+</div>
+    </div>
+    <div class="dash-item">
+      <div class="dash-label">Monthly Traffic</div>
+      <div class="dash-current">~2,052</div>
+      <div class="dash-arrow">→</div>
+      <div class="dash-target">4,000+</div>
+    </div>
+    <div class="dash-item">
+      <div class="dash-label">Organic Keywords</div>
+      <div class="dash-current">793</div>
+      <div class="dash-arrow">→</div>
+      <div class="dash-target">1,200+</div>
+    </div>
+    <div class="dash-item">
+      <div class="dash-label">Keywords Top 3</div>
+      <div class="dash-current">121</div>
+      <div class="dash-arrow">→</div>
+      <div class="dash-target">200+</div>
+    </div>
+    <div class="dash-item">
+      <div class="dash-label">Keywords Top 10</div>
+      <div class="dash-current">476</div>
+      <div class="dash-arrow">→</div>
+      <div class="dash-target">700+</div>
+    </div>
+    <div class="dash-item">
+      <div class="dash-label">Ref. Domains</div>
+      <div class="dash-current">5,000</div>
+      <div class="dash-arrow">→</div>
+      <div class="dash-target">5,500+</div>
+    </div>
+    <div class="dash-item">
+      <div class="dash-label">Homepage Share</div>
+      <div class="dash-current" style="color:var(--red)">56%</div>
+      <div class="dash-arrow">→</div>
+      <div class="dash-target">&lt;30%</div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p>Report generated using Ahrefs API data and on-page analysis. For a complete technical audit, tools like Screaming Frog (for full crawl) and Google Search Console (for actual impression/click data) are recommended.</p>
+  <p style="margin-top:8px;">© 2026 ICODA · SEO Audit Report · March 9, 2026</p>
+</footer>
+
+</body>
+</html>
