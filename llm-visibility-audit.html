@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Visibility Audit — icoda.io | March 2026</title>
+    <style>
+        :root {
+            --red: #ef4444;
+            --orange: #f59e0b;
+            --green: #22c55e;
+            --blue: #3b82f6;
+            --dark: #1e293b;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-500: #64748b;
+            --gray-700: #334155;
+            --gray-900: #0f172a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--gray-900);
+            background: var(--gray-50);
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--dark) 0%, #0f172a 100%);
+            color: white;
+            padding: 48px 0 40px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        header .subtitle {
+            font-size: 18px;
+            color: var(--gray-300);
+            margin-bottom: 24px;
+        }
+
+        header .meta {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            color: var(--gray-500);
+        }
+
+        header .meta span { color: var(--gray-300); }
+
+        /* Score Badge */
+        .score-hero {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+
+        .score-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid var(--orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--orange);
+            flex-shrink: 0;
+        }
+
+        .score-text h2 { font-size: 20px; font-weight: 600; }
+        .score-text p { color: var(--gray-300); font-size: 14px; margin-top: 4px; }
+
+        /* Section */
+        section {
+            padding: 40px 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        section:last-child { border-bottom: none; }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 12px;
+            margin-top: 24px;
+        }
+
+        p { margin-bottom: 12px; color: var(--gray-700); }
+
+        /* Alert Box */
+        .alert {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .alert-critical {
+            background: #fef2f2;
+            border-left: 4px solid var(--red);
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            border-left: 4px solid var(--orange);
+            color: #92400e;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border-left: 4px solid var(--green);
+            color: #166534;
+        }
+
+        .alert strong { display: block; margin-bottom: 4px; }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        thead th {
+            background: var(--gray-100);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-700);
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--gray-200);
+            vertical-align: top;
+        }
+
+        tbody tr:hover { background: var(--gray-50); }
+
+        /* Status badges */
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-red { background: #fef2f2; color: var(--red); }
+        .badge-orange { background: #fffbeb; color: #b45309; }
+        .badge-green { background: #f0fdf4; color: #15803d; }
+        .badge-blue { background: #eff6ff; color: var(--blue); }
+        .badge-gray { background: var(--gray-100); color: var(--gray-500); }
+
+        /* Score bars */
+        .score-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .score-row:last-child { border-bottom: none; }
+
+        .score-label {
+            width: 220px;
+            font-size: 14px;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .score-bar-wrap {
+            flex: 1;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .score-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .score-value {
+            width: 50px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Code block */
+        .code-block {
+            background: var(--dark);
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        .code-block .comment { color: #64748b; }
+        .code-block .keyword { color: #60a5fa; }
+        .code-block .value { color: #34d399; }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .card .detail {
+            font-size: 13px;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        /* Phase timeline */
+        .phase {
+            position: relative;
+            padding-left: 32px;
+            margin-bottom: 28px;
+        }
+
+        .phase::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 28px;
+            bottom: -28px;
+            width: 2px;
+            background: var(--gray-200);
+        }
+
+        .phase:last-child::before { display: none; }
+
+        .phase-dot {
+            position: absolute;
+            left: 0;
+            top: 4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .phase-dot-red { background: var(--red); }
+        .phase-dot-orange { background: var(--orange); }
+        .phase-dot-blue { background: var(--blue); }
+        .phase-dot-green { background: var(--green); }
+
+        .phase h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .phase .timeline { font-size: 13px; color: var(--gray-500); margin-bottom: 8px; }
+
+        .phase ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .phase ul li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: var(--gray-700);
+        }
+
+        .phase ul li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--gray-500);
+        }
+
+        /* Check list */
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .check-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .check-pass { background: #f0fdf4; color: var(--green); }
+        .check-fail { background: #fef2f2; color: var(--red); }
+        .check-partial { background: #fffbeb; color: var(--orange); }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: var(--gray-500);
+            padding: 32px 0;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        footer a { color: var(--blue); text-decoration: none; }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            header h1 { font-size: 24px; }
+            header .meta { flex-direction: column; gap: 8px; }
+            .score-hero { flex-direction: column; text-align: center; }
+            .score-label { width: 160px; }
+            .card-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="container">
+        <h1>LLM Visibility Audit</h1>
+        <div class="subtitle">icoda.io — Crypto & Blockchain Marketing Agency</div>
+        <div class="meta">
+            <span>Audit Date: March 9, 2026</span>
+            <span>Data: Ahrefs, robots.txt, Content Analysis</span>
+        </div>
+        <div class="score-hero">
+            <div class="score-circle">5/10</div>
+            <div class="score-text">
+                <h2>Overall LLM Visibility Score</h2>
+                <p>Strong content foundation, but critically undermined by blocking AI crawlers in robots.txt. Fixing this single issue could move the score to 7+/10.</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- EXECUTIVE SUMMARY -->
+    <section>
+        <h2>Executive Summary</h2>
+        <div class="alert alert-critical">
+            <strong>Critical Issue: AI Crawlers Blocked</strong>
+            icoda.io blocks GPTBot (ChatGPT), ClaudeBot (Claude), and Google-Extended (Gemini/AI Overviews) via robots.txt. This prevents the three largest AI search platforms from crawling and citing the site's content.
+        </div>
+
+        <div class="score-row">
+            <span class="score-label">AI Bot Access (robots.txt)</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:20%;background:var(--red)"></div></div>
+            <span class="score-value" style="color:var(--red)">2/10</span>
+        </div>
+        <div class="score-row">
+            <span class="score-label">Domain Authority</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:70%;background:var(--green)"></div></div>
+            <span class="score-value" style="color:var(--green)">7/10</span>
+        </div>
+        <div class="score-row">
+            <span class="score-label">Content Structure</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:60%;background:var(--orange)"></div></div>
+            <span class="score-value" style="color:var(--orange)">6/10</span>
+        </div>
+        <div class="score-row">
+            <span class="score-label">Schema Markup</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:80%;background:var(--green)"></div></div>
+            <span class="score-value" style="color:var(--green)">8/10</span>
+        </div>
+        <div class="score-row">
+            <span class="score-label">Third-Party Presence</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:40%;background:var(--red)"></div></div>
+            <span class="score-value" style="color:var(--red)">4/10</span>
+        </div>
+        <div class="score-row">
+            <span class="score-label">Freshness Signals</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:70%;background:var(--green)"></div></div>
+            <span class="score-value" style="color:var(--green)">7/10</span>
+        </div>
+        <div class="score-row">
+            <span class="score-label">Author Attribution</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:50%;background:var(--orange)"></div></div>
+            <span class="score-value" style="color:var(--orange)">5/10</span>
+        </div>
+        <div class="score-row">
+            <span class="score-label">FAQ Coverage</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:40%;background:var(--red)"></div></div>
+            <span class="score-value" style="color:var(--red)">4/10</span>
+        </div>
+        <div class="score-row">
+            <span class="score-label">Statistics & Social Proof</span>
+            <div class="score-bar-wrap"><div class="score-bar" style="width:70%;background:var(--green)"></div></div>
+            <span class="score-value" style="color:var(--green)">7/10</span>
+        </div>
+    </section>
+
+    <!-- SITE AUTHORITY -->
+    <section>
+        <h2>Site Authority &amp; Organic Presence</h2>
+        <p>Data sourced from Ahrefs Site Explorer as of March 9, 2026.</p>
+        <div class="card-grid">
+            <div class="card">
+                <h4>Domain Rating</h4>
+                <div class="value">66</div>
+                <div class="detail">Ahrefs Rank: #161,469</div>
+            </div>
+            <div class="card">
+                <h4>Organic Keywords (US)</h4>
+                <div class="value">819</div>
+                <div class="detail">116 in Top 3 positions</div>
+            </div>
+            <div class="card">
+                <h4>Organic Traffic</h4>
+                <div class="value">~2,000/mo</div>
+                <div class="detail">Traffic value: $283,630</div>
+            </div>
+            <div class="card">
+                <h4>Paid Keywords</h4>
+                <div class="value">24</div>
+                <div class="detail">Paid traffic: ~111/mo</div>
+            </div>
+        </div>
+        <div class="alert alert-success" style="margin-top:20px">
+            <strong>Solid Foundation</strong>
+            DR 66 is strong for an agency site. The high traffic value ($283K) indicates ranking for valuable commercial keywords in crypto marketing. This authority gives icoda.io a good baseline for earning LLM citations — once the bots can actually crawl the site.
+        </div>
+    </section>
+
+    <!-- CRITICAL: ROBOTS.TXT -->
+    <section>
+        <h2>Critical Finding: AI Bot Access</h2>
+        <div class="alert alert-critical">
+            <strong>robots.txt is Blocking AI Search Crawlers</strong>
+            icoda.io uses Cloudflare's managed bot rules with the signal <code>Content-Signal: search=yes, ai-train=no</code>. While this allows traditional search indexing, it blocks most AI bots from crawling content — directly preventing citation in AI-generated answers.
+        </div>
+
+        <h3>Current Bot Access Status</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Bot</th>
+                    <th>Platform</th>
+                    <th>Status</th>
+                    <th>Impact</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>GPTBot</strong></td>
+                    <td>ChatGPT</td>
+                    <td><span class="badge badge-red">BLOCKED</span></td>
+                    <td>Cannot be cited in ChatGPT answers</td>
+                </tr>
+                <tr>
+                    <td><strong>ClaudeBot</strong></td>
+                    <td>Claude</td>
+                    <td><span class="badge badge-red">BLOCKED</span></td>
+                    <td>Cannot be cited in Claude answers</td>
+                </tr>
+                <tr>
+                    <td><strong>Google-Extended</strong></td>
+                    <td>Gemini / AI Overviews</td>
+                    <td><span class="badge badge-red">BLOCKED</span></td>
+                    <td>Excluded from Google AI Overviews</td>
+                </tr>
+                <tr>
+                    <td><strong>CCBot</strong></td>
+                    <td>Common Crawl</td>
+                    <td><span class="badge badge-red">BLOCKED</span></td>
+                    <td>Excluded from training datasets</td>
+                </tr>
+                <tr>
+                    <td><strong>Bytespider</strong></td>
+                    <td>ByteDance / TikTok</td>
+                    <td><span class="badge badge-red">BLOCKED</span></td>
+                    <td>Excluded from ByteDance AI</td>
+                </tr>
+                <tr>
+                    <td><strong>Amazonbot</strong></td>
+                    <td>Amazon / Alexa</td>
+                    <td><span class="badge badge-red">BLOCKED</span></td>
+                    <td>Excluded from Amazon AI</td>
+                </tr>
+                <tr>
+                    <td><strong>Applebot-Extended</strong></td>
+                    <td>Apple AI / Siri</td>
+                    <td><span class="badge badge-red">BLOCKED</span></td>
+                    <td>Excluded from Apple Intelligence</td>
+                </tr>
+                <tr>
+                    <td><strong>meta-externalagent</strong></td>
+                    <td>Meta AI</td>
+                    <td><span class="badge badge-red">BLOCKED</span></td>
+                    <td>Excluded from Meta AI</td>
+                </tr>
+                <tr>
+                    <td>ChatGPT-User</td>
+                    <td>ChatGPT (browsing)</td>
+                    <td><span class="badge badge-green">ALLOWED</span></td>
+                    <td>ChatGPT can browse when users share links</td>
+                </tr>
+                <tr>
+                    <td>PerplexityBot</td>
+                    <td>Perplexity</td>
+                    <td><span class="badge badge-green">ALLOWED</span></td>
+                    <td>Can be cited in Perplexity answers</td>
+                </tr>
+                <tr>
+                    <td>Bingbot</td>
+                    <td>Microsoft Copilot</td>
+                    <td><span class="badge badge-green">ALLOWED</span></td>
+                    <td>Can appear in Copilot via Bing index</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Recommended robots.txt Configuration</h3>
+        <div class="code-block">
+<span class="comment"># Allow AI search bots (required for citation in AI answers)</span>
+<span class="keyword">User-agent:</span> <span class="value">GPTBot</span>
+Allow: /
+
+<span class="keyword">User-agent:</span> <span class="value">ChatGPT-User</span>
+Allow: /
+
+<span class="keyword">User-agent:</span> <span class="value">ClaudeBot</span>
+Allow: /
+
+<span class="keyword">User-agent:</span> <span class="value">Google-Extended</span>
+Allow: /
+
+<span class="keyword">User-agent:</span> <span class="value">PerplexityBot</span>
+Allow: /
+
+<span class="keyword">User-agent:</span> <span class="value">Applebot-Extended</span>
+Allow: /
+
+<span class="comment"># Block training-only crawlers (optional — prevents use in training)</span>
+<span class="keyword">User-agent:</span> <span class="value">CCBot</span>
+Disallow: /
+
+<span class="keyword">User-agent:</span> <span class="value">Bytespider</span>
+Disallow: /
+        </div>
+        <div class="alert alert-warning">
+            <strong>Cloudflare Override Check Required</strong>
+            Since these rules are Cloudflare-managed, updating robots.txt alone may not be sufficient. Verify the Cloudflare dashboard AI bot settings (Security &gt; Bots &gt; AI Bots) to ensure crawlers are not blocked at the WAF/firewall level as well.
+        </div>
+    </section>
+
+    <!-- CONTENT EXTRACTABILITY -->
+    <section>
+        <h2>Content Extractability Audit</h2>
+        <p>AI systems extract passages, not pages. Each key claim needs to work as a standalone statement to get cited.</p>
+
+        <h3>Homepage (icoda.io)</h3>
+        <div class="check-item">
+            <span class="check-icon check-partial">~</span>
+            <div><strong>Clear definition in first paragraph</strong> — "All-in-One Marketing for Your Crypto &amp; Blockchain Project" is too vague. Needs a specific 40-60 word extractable snippet explaining what ICODA does, for whom, and key differentiators.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-partial">~</span>
+            <div><strong>Self-contained answer blocks</strong> — Service descriptions are modular but not optimized as standalone snippets that LLMs can directly quote.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Statistics with specific numbers</strong> — 650+ clients, 17+ years, +80% organic traffic, 5.74x ROAS, $3.6M revenue. Good variety of social proof.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-fail">&#10007;</span>
+            <div><strong>Comparison tables</strong> — None found. Missing a key content format that gets cited ~33% of the time.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-fail">&#10007;</span>
+            <div><strong>FAQ section</strong> — Missing entirely from homepage. Critical gap for "What is" and common buyer questions.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Schema markup</strong> — Product schema (5-star, 42 reviews), Organization, WebPage, SearchAction all present.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-fail">&#10007;</span>
+            <div><strong>Expert/author attribution</strong> — No author names or credentials on the homepage.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Recently updated</strong> — Active content updates detected.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-partial">~</span>
+            <div><strong>Heading structure matches queries</strong> — H2s like "How can we help you" don't match how people search. Should be "Crypto Marketing Services," "Blockchain SEO," etc.</div>
+        </div>
+
+        <h3>AI SEO Page (icoda.io/ai/)</h3>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Clear definitions</strong> — GEO, AEO, LLM SEO terminology tables with structured definitions.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>FAQ section</strong> — Present with proper Q&amp;A formatting.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Schema markup</strong> — CollectionPage, BreadcrumbList, Organization schemas present.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Comparison tables</strong> — Term/definition tables for AI SEO terminology.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Case studies</strong> — Linked case study cards with metrics.</div>
+        </div>
+
+        <h3>Blog (icoda.io/blog/)</h3>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Content volume</strong> — 47+ pages of blog content covering crypto marketing, blockchain, AI SEO.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Author bylines</strong> — Vlad Pivnev, Ruslan Pivnev, ICODA team credited.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Publication dates</strong> — Visible on all posts.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Content types</strong> — Comparisons, guides, listicles, research articles. Good mix for LLM citation.</div>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pass">&#10003;</span>
+            <div><strong>Schema markup</strong> — CollectionPage, BreadcrumbList, ImageObject present.</div>
+        </div>
+    </section>
+
+    <!-- THIRD-PARTY PRESENCE -->
+    <section>
+        <h2>Third-Party Presence</h2>
+        <p>LLMs are 6.5x more likely to cite brands via third-party sources than direct website content. Building presence where AI systems look is critical.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Platform</th>
+                    <th>Presence</th>
+                    <th>Priority</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Wikipedia</strong></td>
+                    <td><span class="badge badge-red">Missing</span></td>
+                    <td><span class="badge badge-red">Critical</span></td>
+                    <td>7.8% of ChatGPT citations come from Wikipedia. No Wikipedia page found.</td>
+                </tr>
+                <tr>
+                    <td><strong>Reddit</strong></td>
+                    <td><span class="badge badge-red">Missing</span></td>
+                    <td><span class="badge badge-orange">High</span></td>
+                    <td>1.8% of ChatGPT citations. No organic Reddit discussions found.</td>
+                </tr>
+                <tr>
+                    <td><strong>Quora</strong></td>
+                    <td><span class="badge badge-green">Present</span></td>
+                    <td><span class="badge badge-blue">Medium</span></td>
+                    <td>3+ threads mentioning ICODA for crypto marketing questions.</td>
+                </tr>
+                <tr>
+                    <td><strong>Crypto PR Sites</strong></td>
+                    <td><span class="badge badge-green">Present</span></td>
+                    <td><span class="badge badge-blue">Medium</span></td>
+                    <td>Syndicated articles on Coinpedia, CoinReporter, BitcoinEthereumNews, EdaFace.</td>
+                </tr>
+                <tr>
+                    <td><strong>Clutch / G2</strong></td>
+                    <td><span class="badge badge-green">Present</span></td>
+                    <td><span class="badge badge-blue">Medium</span></td>
+                    <td>Clutch 4.9/5 rating mentioned on site. Strengthen with more verified reviews.</td>
+                </tr>
+                <tr>
+                    <td><strong>YouTube</strong></td>
+                    <td><span class="badge badge-gray">Unknown</span></td>
+                    <td><span class="badge badge-orange">High</span></td>
+                    <td>YouTube is frequently cited by Google AI Overviews. Worth investigating.</td>
+                </tr>
+                <tr>
+                    <td><strong>Industry Publications</strong></td>
+                    <td><span class="badge badge-orange">Limited</span></td>
+                    <td><span class="badge badge-orange">High</span></td>
+                    <td>Primarily self-published PR syndication, not earned editorial coverage.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- KEY QUERIES -->
+    <section>
+        <h2>Key Queries to Monitor</h2>
+        <p>These are high-intent queries where icoda.io should aim to be cited in AI-generated answers.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Query</th>
+                    <th>Priority</th>
+                    <th>Current LLM Citation Likely?</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>best crypto marketing agency</td>
+                    <td><span class="badge badge-red">High</span></td>
+                    <td><span class="badge badge-red">Unlikely</span></td>
+                    <td>AI bots blocked</td>
+                </tr>
+                <tr>
+                    <td>crypto marketing agency</td>
+                    <td><span class="badge badge-red">High</span></td>
+                    <td><span class="badge badge-red">Unlikely</span></td>
+                    <td>AI bots blocked</td>
+                </tr>
+                <tr>
+                    <td>blockchain marketing services</td>
+                    <td><span class="badge badge-red">High</span></td>
+                    <td><span class="badge badge-red">Unlikely</span></td>
+                    <td>AI bots blocked</td>
+                </tr>
+                <tr>
+                    <td>Web3 marketing agency</td>
+                    <td><span class="badge badge-red">High</span></td>
+                    <td><span class="badge badge-red">Unlikely</span></td>
+                    <td>AI bots blocked</td>
+                </tr>
+                <tr>
+                    <td>crypto SEO agency</td>
+                    <td><span class="badge badge-red">High</span></td>
+                    <td><span class="badge badge-red">Unlikely</span></td>
+                    <td>AI bots blocked</td>
+                </tr>
+                <tr>
+                    <td>AI SEO for crypto</td>
+                    <td><span class="badge badge-orange">Medium</span></td>
+                    <td><span class="badge badge-orange">Possible</span></td>
+                    <td>May appear via third-party PR articles</td>
+                </tr>
+                <tr>
+                    <td>iGaming marketing agency</td>
+                    <td><span class="badge badge-orange">Medium</span></td>
+                    <td><span class="badge badge-red">Unlikely</span></td>
+                    <td>AI bots blocked + limited third-party presence</td>
+                </tr>
+                <tr>
+                    <td>crypto influencer marketing</td>
+                    <td><span class="badge badge-orange">Medium</span></td>
+                    <td><span class="badge badge-red">Unlikely</span></td>
+                    <td>AI bots blocked</td>
+                </tr>
+                <tr>
+                    <td>token launch marketing</td>
+                    <td><span class="badge badge-orange">Medium</span></td>
+                    <td><span class="badge badge-red">Unlikely</span></td>
+                    <td>AI bots blocked</td>
+                </tr>
+                <tr>
+                    <td>DeFi marketing services</td>
+                    <td><span class="badge badge-orange">Medium</span></td>
+                    <td><span class="badge badge-red">Unlikely</span></td>
+                    <td>AI bots blocked</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ACTION PLAN -->
+    <section>
+        <h2>Priority Action Plan</h2>
+
+        <div class="phase">
+            <div class="phase-dot phase-dot-red">1</div>
+            <h4>Unblock AI Crawlers</h4>
+            <div class="timeline">Week 1 — Immediate Priority</div>
+            <ul>
+                <li>Update robots.txt to allow GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Applebot-Extended</li>
+                <li>Verify Cloudflare dashboard settings (Security &gt; Bots &gt; AI Bots) don't override at WAF level</li>
+                <li>Keep CCBot and Bytespider blocked if desired (training-only crawlers)</li>
+                <li><strong>Expected impact:</strong> This single change could dramatically improve LLM visibility within 2-4 weeks</li>
+            </ul>
+        </div>
+
+        <div class="phase">
+            <div class="phase-dot phase-dot-orange">2</div>
+            <h4>Optimize Content Structure</h4>
+            <div class="timeline">Weeks 2-4 — Quick Wins</div>
+            <ul>
+                <li>Add FAQ schema to homepage with 8-10 high-intent questions</li>
+                <li>Rewrite homepage opening as a clear, extractable 40-60 word definition of what ICODA does</li>
+                <li>Add author attribution (name + credentials) to all service pages</li>
+                <li>Add comparison tables to key service pages</li>
+                <li>Rewrite H2 headings to match actual search query patterns</li>
+            </ul>
+        </div>
+
+        <div class="phase">
+            <div class="phase-dot phase-dot-blue">3</div>
+            <h4>Build Third-Party Authority</h4>
+            <div class="timeline">Weeks 4-8 — Sustained Effort</div>
+            <ul>
+                <li>Wikipedia: Create or contribute to relevant articles with legitimate, sourced mentions</li>
+                <li>Reddit: Start authentic participation in r/CryptoCurrency, r/blockchain, r/marketing</li>
+                <li>YouTube: Create video content for key "how to" queries</li>
+                <li>Guest posts: Target authoritative marketing and crypto publications (not just syndicated PR)</li>
+                <li>Review platforms: Strengthen G2, TrustRadius, Trustpilot profiles with verified reviews</li>
+            </ul>
+        </div>
+
+        <div class="phase">
+            <div class="phase-dot phase-dot-green">4</div>
+            <h4>Ongoing Monitoring &amp; Optimization</h4>
+            <div class="timeline">Monthly — Continuous</div>
+            <ul>
+                <li>Monitor AI visibility across ChatGPT, Perplexity, Google AI Overviews for top 20 queries</li>
+                <li>Refresh content quarterly with updated statistics and case studies</li>
+                <li>Track citation rate vs. competitors (Coinbound, Lunar Strategy, etc.)</li>
+                <li>Create original research content (industry reports, surveys) that LLMs prefer to cite</li>
+                <li>Set up Ahrefs Brand Radar report for automated LLM visibility tracking</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- METHODOLOGY -->
+    <section>
+        <h2>Methodology &amp; Data Sources</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Data Collected</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Ahrefs Site Explorer</td>
+                    <td>Domain Rating (66), organic keywords (819), traffic (~2K/mo), traffic value ($283K)</td>
+                    <td>March 9, 2026</td>
+                </tr>
+                <tr>
+                    <td>robots.txt Crawl</td>
+                    <td>AI bot access rules via Cloudflare-managed configuration</td>
+                    <td>March 9, 2026</td>
+                </tr>
+                <tr>
+                    <td>Homepage Content Audit</td>
+                    <td>Schema markup, heading structure, social proof, extractability</td>
+                    <td>March 9, 2026</td>
+                </tr>
+                <tr>
+                    <td>AI SEO Page Audit</td>
+                    <td>FAQ schema, terminology tables, content structure</td>
+                    <td>March 9, 2026</td>
+                </tr>
+                <tr>
+                    <td>Blog Audit</td>
+                    <td>Content volume, author attribution, date freshness, content types</td>
+                    <td>March 9, 2026</td>
+                </tr>
+                <tr>
+                    <td>Web Search</td>
+                    <td>Third-party presence (Quora, crypto PR, industry articles)</td>
+                    <td>March 9, 2026</td>
+                </tr>
+            </tbody>
+        </table>
+        <p style="font-size:13px;color:var(--gray-500);margin-top:12px;">
+            <strong>Note:</strong> Ahrefs Brand Radar data (actual LLM mention counts, share of voice, AI response citations) could not be retrieved due to API rate limiting during audit. A Brand Radar report should be configured in the Ahrefs dashboard for ongoing LLM visibility monitoring.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        <p>LLM Visibility Audit for icoda.io — Generated March 9, 2026</p>
+        <p style="margin-top:8px;">Built with Ahrefs data &amp; AI-powered content analysis</p>
+    </div>
+</footer>
+
+</body>
+</html>
